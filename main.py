@@ -29,8 +29,19 @@ def main():
         raise ValueError("entry must not be only whitespace")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    out_path = os.path.join(out_dir, "entry.txt")
+    with open(out_path, "w", encoding="utf-8") as f:
         f.write(ENTRY)
+    # Read-back verification: the file must hold exactly the entry
+    # we intended, byte for byte. A truncated or altered write must
+    # fail loudly here instead of shipping a wrong one-liner.
+    with open(out_path, "r", encoding="utf-8") as f:
+        written = f.read()
+    if written != ENTRY:
+        raise ValueError(
+            f"read-back mismatch: entry.txt holds {len(written)} chars, "
+            f"expected {len(ENTRY)}"
+        )
 
 
 if __name__ == "__main__":
